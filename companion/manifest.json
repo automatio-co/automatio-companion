@@ -1,0 +1,28 @@
+{
+	"$schema": "../node_modules/@companion-module/base/assets/manifest.schema.json",
+	"type": "connection",
+	"id": "automatio-agent",
+	"name": "automatio-agent",
+	"shortname": "Automatio",
+	"description": "Give an AI agent a task or a web search with a button, and show the answer on a button",
+	"version": "0.0.0",
+	"license": "MIT",
+	"repository": "git+https://github.com/bitfocus/companion-module-automatio-agent.git",
+	"bugs": "https://github.com/bitfocus/companion-module-automatio-agent/issues",
+	"maintainers": [
+		{
+			"name": "Automatio",
+			"email": "support@automatio.ai"
+		}
+	],
+	"runtime": {
+		"type": "node26",
+		"api": "nodejs-ipc",
+		"apiVersion": "0.0.0",
+		"entrypoint": "../dist/main.js"
+	},
+	"legacyIds": [],
+	"manufacturer": "Automatio",
+	"products": ["AI Agent"],
+	"keywords": ["AI", "Agent", "Web search", "Research", "Automation"]
+}

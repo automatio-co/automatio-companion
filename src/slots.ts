@@ -25,9 +25,18 @@ const pauseByAge = (runningForMs: number): number => (runningForMs < 60_000 ? 3_
 
 const messageOf = (error: unknown): string => (error instanceof Error ? error.message : String(error))
 
+/** An agent can begin with a remark about its work. The line separates that from the answer. */
+const LINE = /^[ \t*`]*={3,}[ \t]*TEXT[ \t]*={3,}[ \t*`]*$/im
+
+function textOnly(result: string): string {
+	const line = LINE.exec(result)
+	if (!line) return result.trim()
+	return result.slice(line.index + line[0].length).trim() || result.slice(0, line.index).trim()
+}
+
 export function goalWithLimit(goal: string, words: number): string {
 	const limit = words > 0 ? `, in at most ${words} words` : ''
-	return `${goal.trim()}\n\nThe answer is shown on a small button. Give only the answer, as plain text without Markdown and without links${limit}.`
+	return `${goal.trim()}\n\nThe answer is shown on a small button. Give only the answer, as plain text without Markdown and without links${limit}. Write a line that holds only === TEXT === directly before the answer: what stands above that line is not shown.`
 }
 
 /**
@@ -134,7 +143,7 @@ export class Slots {
 		if (task.status === 'awaiting_input') throw new Error('The agent has a question. Answer it on automatio.ai')
 		if (task.status === 'cancelled') throw new Error('The task was stopped')
 		if (task.status === 'failed') throw new Error(task.result?.trim() || 'The task failed')
-		const answer = task.result?.trim()
+		const answer = textOnly(task.result ?? '')
 		if (!answer) throw new Error(task.resultWithheld ?? 'The task ended without an answer')
 		return answer
 	}

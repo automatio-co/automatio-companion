@@ -26,6 +26,16 @@ function slotsWith(answers) {
 	return { api, calls, changes, slots }
 }
 
+test('a remark before the answer is not shown', async () => {
+	const { api, slots } = slotsWith([
+		RUNNING,
+		{ ...DONE, result: 'I have the facts. Here is the text:\n\n=== TEXT ===\n\nVersion 32\n' },
+	])
+	await slots.runTask(api, 1, 'Newest version?', 5)
+	assert.equal(slots.get(1).answer, 'Version 32')
+	assert.match(goalWithLimit('x', 0), /=== TEXT ===/)
+})
+
 test('a task goes from the press to the answer', async () => {
 	const { api, calls, changes, slots } = slotsWith([RUNNING, RUNNING, DONE])
 	await slots.runTask(api, 3, ' Which version? ', 12)
@@ -33,7 +43,7 @@ test('a task goes from the press to the answer', async () => {
 		[3, 'running', ''],
 		[3, 'done', 'Version 32'],
 	])
-	assert.match(calls[0][1], /^Which version\?\n\n.*at most 12 words\.$/s)
+	assert.match(calls[0][1], /^Which version\?\n\n.*at most 12 words\. .*=== TEXT ===/s)
 	assert.deepEqual(calls[1], ['get', 'job-1'])
 	assert.doesNotMatch(goalWithLimit('x', 0), /words/)
 })
